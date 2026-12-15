@@ -81,6 +81,7 @@ await import('./harness-recovery-smoke.mjs');
 await import('./stage-budget-smoke.mjs');
 await import('./research-export-regression.mjs');
 await import('./project-summary-smoke.mjs');
+await import('./project-loading-smoke.mjs');
 sqlite.close();
 suiteComplete=true;clearTimeout(deadline);
 console.log('RESEARCH_API_SUITE_COMPLETE');

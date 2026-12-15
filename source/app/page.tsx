@@ -68,7 +68,7 @@ export default function Page(){
  useEffect(()=>{
   if(view==='showcase'||view==='overview'||!selectedSummary||cached&&cached.version>=selectedSummary.version){setDetailLoading(false);setDetailError('');return;}
   const controller=new AbortController(),sequence=++detailSequence.current;setDetailLoading(true);setDetailError('');
-  void requestJSON<{project:Project}>('/api/projects/'+selected,{signal:controller.signal}).then(d=>{
+  void requestJSON<{project:Project}>('/api/projects/'+selected+'?view=workspace',{signal:controller.signal}).then(d=>{
    if(controller.signal.aborted||sequence!==detailSequence.current||selectedProject.current!==selected||!projectIndex.current.some(x=>x.id===selected))return;
    if(!d.project||d.project.id!==selected)throw new Error('项目记录与当前选择不一致，请重新读取。');
    if(d.project.version<selectedSummary.version)throw new Error('项目已更新，请重新读取最新记录。');

@@ -1,7 +1,7 @@
 import {saveOpportunityDraft} from '@/lib/research/opportunity-drafts';
 import {NextResponse} from 'next/server';
 import {z} from 'zod';
-import {get,save} from '@/lib/research/store';
+import {get,getRunCheckpoint,save} from '@/lib/research/store';
 import {log,type Project} from '@/lib/research/domain';
 import {scanReflections} from '@/lib/research/governance';
 import {buildTask,completeTask,currentRun,executeModel,failTask,localStep,makeRun,reserve,SimulationModel,validateResult,errorLabels,nextTask} from '@/lib/research/execution';
@@ -59,4 +59,8 @@ export async function POST(req:Request,ctx:{params:Promise<{id:string}>}){try{
   record(p,b.callId);return response(await save(p,b.version));
 }catch(e){const msg=e instanceof Error?e.message:'';return NextResponse.json({error:msg==='VERSION_CONFLICT'?'项目已变更，请刷新后重试。':e instanceof z.ZodError?'执行参数不正确。':msg||'执行失败，请重试。'},{status:msg==='VERSION_CONFLICT'?409:400})}}
 
-export async function GET(_req:Request,ctx:{params:Promise<{id:string}>}){try{const p=await get((await ctx.params).id);return p?response(p):NextResponse.json({error:'项目不存在'},{status:404})}catch{return NextResponse.json({error:'读取执行状态失败'},{status:503})}}
+export async function GET(request:Request,ctx:{params:Promise<{id:string}>}){try{
+ const {id}=await ctx.params;
+ if(new URL(request.url).searchParams.get('view')==='checkpoint'){const checkpoint=await getRunCheckpoint(id);return checkpoint?NextResponse.json(checkpoint,{headers:{'Cache-Control':'private, no-store'}}):NextResponse.json({error:'项目不存在'},{status:404});}
+ const p=await get(id);return p?response(p):NextResponse.json({error:'项目不存在'},{status:404});
+}catch{return NextResponse.json({error:'读取执行状态失败'},{status:503})}}
