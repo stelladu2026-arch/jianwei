@@ -1065,7 +1065,7 @@
   .gap-row,
   .source-note,
   .register-row,
-  .role-context-counts>div,
+  .role-context-counts>div
 ){
   color:var(--qa-ink)!important;
   background:var(--qa-card-panel)!important;
@@ -1106,7 +1106,7 @@
   .gap-row,
   .source-note,
   .register-row,
-  .role-context-counts>div,
+  .role-context-counts>div
 ){
   background:var(--qa-card-nested)!important;
   background-color:var(--qa-card-nested)!important;
