@@ -41,11 +41,12 @@
 .research-desk-shell .report-inline-note{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:14px 0 4px;padding:12px 14px;border:1px solid var(--studio-line);border-radius:8px;background:rgba(12,26,38,.55);font-size:13px;line-height:1.75;color:var(--studio-text)}
 .research-desk-shell .report-inline-action{min-height:36px!important;padding:6px 12px!important;font-size:13px!important;border:1px solid rgba(195,229,255,.38)!important;color:#dff3ff!important;background:rgba(28,58,82,.65)!important}
 .research-desk-shell .report-inline-action:hover:not(:disabled){background:rgba(38,76,106,.85)!important;border-color:#bceaff!important}
-.research-desk-shell select{color-scheme:dark;appearance:none;-webkit-appearance:none;padding-right:42px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23bceaff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:16px 16px}
+.research-desk-shell select{color-scheme:dark;appearance:none;-webkit-appearance:none;padding-right:42px!important;background-color:var(--studio-surface)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23bceaff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:16px 16px!important}
 .research-desk-shell .workspace-footnote{text-align:left}
 .research-desk-shell .research-step-list{grid-template-columns:repeat(auto-fit,minmax(172px,1fr))}
 .research-desk-shell .research-step div>strong{word-break:keep-all}
 .research-desk-shell .governance-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+.research-desk-shell .governance-actions>:is(.source-note,.form-stack){flex:1 0 100%;margin:0}
 .research-desk-shell .recent-project{justify-content:space-between;gap:8px}
 .research-desk-shell .recent-project-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .research-desk-shell .recent-project-state{flex-shrink:0;padding:1px 6px;border:1px solid var(--studio-line);border-radius:4px;font-size:11px;line-height:1.5;color:var(--studio-muted);background:rgba(12,26,38,.55)}
