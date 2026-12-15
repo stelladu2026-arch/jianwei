@@ -802,3 +802,33 @@
   display:none;
 }
 .research-desk-shell .glass-surface-rim{display:none}
+
+
+/* Additional card families used by the overview and governance workspaces. */
+.research-desk-shell :is(
+  .empty-box,
+  .metric-strip,
+  .budget-row,
+  .gap-row,
+  .role-context-counts>div,
+  .glass-surface:not(.evidence-node):not(.role-context-symbol)
+){
+  color:var(--qa-ink);
+  background:var(--qa-card-nested)!important;
+  border-color:var(--qa-card-border);
+  box-shadow:0 1px 3px #2339420d;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+.research-desk-shell .empty-box{
+  background:var(--qa-card-panel)!important;
+}
+.research-desk-shell .metric-strip{
+  background:var(--qa-card-panel)!important;
+}
+.research-desk-shell .role-context-counts>div dt>svg{
+  color:var(--qa-accent);
+}
+.research-desk-shell .role-context-counts>div dd{
+  color:var(--qa-ink);
+}
