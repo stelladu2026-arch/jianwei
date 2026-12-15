@@ -832,3 +832,179 @@
 .research-desk-shell .role-context-counts>div dd{
   color:var(--qa-ink);
 }
+
+
+/* 2026-12-15 acceptance correction: the previous near-white tints were too subtle
+   and still read as white cards. Increase surface separation while keeping a calm,
+   professional grey-green base and distinct semantic surfaces. */
+:root{
+  --qa-card-panel:#e2e9e3;
+  --qa-card-panel-hover:#d9e3db;
+  --qa-card-nested:#d4dfd7;
+  --qa-card-nested-hover:#cbd9cf;
+  --qa-card-action:#cfe0d5;
+  --qa-card-counter:#efe1cc;
+  --qa-card-validation:#d4e2e8;
+  --qa-card-border:#b5c5ba;
+}
+.research-desk-shell :is(
+  .card,
+  .panel,
+  .opportunity-card,
+  .governance-card,
+  .memory-card,
+  .role-card,
+  .role-context-panel,
+  .governance-role,
+  .validation-plan,
+  .execution-task,
+  .workflow-stage,
+  .evidence-card,
+  .project-card,
+  .research-step,
+  .source-choice,
+  .workflow-options,
+  .workflow-confirm,
+  .technical-details,
+  .status-block,
+  .file-upload,
+  .waiting-feedback,
+  .existing-analysis-recovery,
+  .copy-section,
+  .unknown-box,
+  .quote-anchor,
+  .report-preview,
+  .governance-json,
+  .research-activity,
+  .opportunity-next-step,
+  .stage-outcome,
+  .report-validation-card,
+  .report-snapshot-panel,
+  .report-actions-panel,
+  .report-history-panel,
+  .empty-box,
+  .metric-strip,
+  .budget-row,
+  .gap-row,
+  .source-note,
+  .role-context-counts>div,
+  .glass-surface:not(.evidence-node):not(.role-context-symbol)
+){
+  background:var(--qa-card-panel)!important;
+  background-image:none!important;
+  border-color:var(--qa-card-border);
+  box-shadow:0 1px 3px #23394212;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+.research-desk-shell :is(
+  .opportunity-card,
+  .governance-card,
+  .memory-card,
+  .role-card,
+  .role-context-panel,
+  .governance-role,
+  .validation-plan,
+  .execution-task,
+  .workflow-stage,
+  .evidence-card,
+  .project-card,
+  .research-step,
+  .source-choice,
+  .workflow-options,
+  .workflow-confirm,
+  .technical-details,
+  .status-block,
+  .file-upload,
+  .waiting-feedback,
+  .existing-analysis-recovery,
+  .copy-section,
+  .unknown-box,
+  .quote-anchor,
+  .report-validation-card,
+  .budget-row,
+  .gap-row,
+  .source-note,
+  .role-context-counts>div
+){
+  background:var(--qa-card-nested)!important;
+  background-image:none!important;
+}
+.research-desk-shell :is(.panel,.card,.empty-box,.metric-strip,.report-snapshot-panel,.report-actions-panel,.report-history-panel){
+  background:var(--qa-card-panel)!important;
+  background-image:none!important;
+}
+.research-desk-shell .conclusion-summary{
+  color:var(--qa-ink)!important;
+  background:#e8eee9!important;
+  background-image:none!important;
+  border:1px solid var(--qa-card-border)!important;
+  box-shadow:none!important;
+}
+.research-desk-shell .conclusion-summary .conclusion-action-primary{
+  background:var(--qa-card-action)!important;
+  background-image:none!important;
+  border-color:#adc4b4!important;
+}
+.research-desk-shell .conclusion-summary .conclusion-support-card{
+  background:var(--qa-card-nested)!important;
+  background-image:none!important;
+  border-color:var(--qa-card-border)!important;
+}
+.research-desk-shell .conclusion-summary .conclusion-counter-card,
+.research-desk-shell .conclusion-summary .conclusion-risk{
+  background:var(--qa-card-counter)!important;
+  background-image:none!important;
+  border-color:#d9c5a5!important;
+}
+.research-desk-shell .conclusion-summary .conclusion-validation-card{
+  background:var(--qa-card-validation)!important;
+  background-image:none!important;
+  border-color:#b9cbd3!important;
+}
+.research-desk-shell .conclusion-summary .conclusion-status{
+  background:#d5e2d9!important;
+  color:#244a3c!important;
+  border-color:#b5c9bb!important;
+}
+.research-desk-shell :is(.task-done,.role-done,.step-done){
+  background:#d7e7dc!important;
+  background-image:none!important;
+  border-color:#b6cebd!important;
+}
+.research-desk-shell :is(.task-failed,.notice-warning,.step-failed,.workflow-recovery){
+  background:var(--qa-card-counter)!important;
+  background-image:none!important;
+  border-color:#d9c5a5!important;
+}
+.research-desk-shell :is(.workflow-stage.current,.step-current,.step-running,.step-submitting){
+  background:var(--qa-card-validation)!important;
+  background-image:none!important;
+  border-color:#b9cbd3!important;
+}
+.research-desk-shell .evidence-card.glass-surface,
+.research-desk-shell .evidence-card.glass-surface:hover{
+  background:var(--qa-card-nested)!important;
+  background-image:none!important;
+  border-color:var(--qa-card-border)!important;
+  box-shadow:0 1px 3px #23394212!important;
+}
+.research-desk-shell .evidence-card.glass-surface:hover{
+  background:var(--qa-card-nested-hover)!important;
+}
+.research-desk-shell :is(.report-validation-panel,.report-snapshot-panel,.report-actions-panel,.report-history-panel){
+  background:var(--qa-card-panel)!important;
+  background-image:none!important;
+}
+.research-desk-shell .report-validation-panel .report-validation-card{
+  background:var(--qa-card-nested)!important;
+  background-image:none!important;
+}
+.research-desk-shell .source-note,
+.research-desk-shell .report-preview,
+.research-desk-shell .governance-json{
+  background:#e8eee9!important;
+  background-image:none!important;
+  border-color:var(--qa-card-border)!important;
+}
+.research-desk-shell .glass-surface-rim{display:none!important}
