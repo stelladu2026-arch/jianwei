@@ -17,7 +17,7 @@ globalThis.fetch=async(url,init)=>{
   requests++;
   assert.equal(url,QWEN_BASE_URL+'/chat/completions');assert.equal(init.redirect,'manual');assert.equal(init.headers.Authorization,'Bearer '+key);
   const body=JSON.parse(init.body),task=JSON.parse(body.messages[1].content);
-  assert.equal(body.model,QWEN_MODEL);assert.equal(body.enable_thinking,false);assert.equal(body.stream,false);assert.equal(body.max_tokens,QWEN_MAX_OUTPUT_TOKENS);assert.equal(body.response_format.json_schema.strict,true);assert.ok(!init.body.includes(key));assert.equal(task.context.simulation,false);assert.deepEqual(body.response_format.json_schema.schema.properties.evidence_ids.items.enum,[...new Set(task.evidence_ids)]);
+  assert.equal(body.model,'qwen4-max');assert.equal(body.enable_thinking,false);assert.equal(body.stream,false);assert.equal(body.max_tokens,QWEN_MAX_OUTPUT_TOKENS);assert.equal(body.response_format.json_schema.strict,true);assert.ok(!init.body.includes(key));assert.equal(task.context.simulation,false);assert.deepEqual(body.response_format.json_schema.schema.properties.evidence_ids.items.enum,[...new Set(task.evidence_ids)]);
   if(scenario==='pending')await new Promise(resolve=>{pendingRelease=resolve});
   if(scenario==='redirect')return new Response(null,{status:302,headers:{Location:'https://untrusted.invalid/model'}});
   if(scenario==='network')throw new Error('private upstream error '+key);
@@ -36,9 +36,9 @@ globalThis.fetch=async(url,init)=>{assert.equal(url,QWEN_BASE_URL+'/chat/complet
 const probe=await api('/api/model-status','POST');
 check('transport probe sends no credentials or model input',()=>{assert.equal(probe.data.reachable,true);assert.equal(probe.data.httpStatus,401);assert.equal(probe.data.modelRequests,0);assert.equal(requests,0)});
 globalThis.fetch=adapterFetch;
-globalThis.__testEnv.DASHSCOPE_API_KEY=key;globalThis.__testEnv.QWEN_FREE_TIER_ONLY_CONFIRMED='false';
+globalThis.__testEnv.DASHSCOPE_API_KEY=key;globalThis.__testEnv.QWEN4_MAX_FREE_TIER_ONLY_CONFIRMED='false';
 let p=await create();let x=await control(p,'start');check('browser cannot override server free-tier protection gate',()=>{assert.equal(x.status,400);assert.equal(requests,0)});
-globalThis.__testEnv.QWEN_FREE_TIER_ONLY_CONFIRMED='true';
+globalThis.__testEnv.QWEN4_MAX_FREE_TIER_ONLY_CONFIRMED='true';
 globalThis.fetch=async(url,init)=>{assert.equal(url,QWEN_BASE_URL+'/chat/completions');assert.equal(init.method,'POST');assert.equal(init.redirect,'manual');assert.equal(init.body,'{}');assert.equal(init.headers.Authorization,'Bearer '+key);return Response.json({error:{code:'invalid_api_key',message:key}},{status:401});};
 const authProbe=await api('/api/model-status','POST',{action:'auth'});
 check('auth probe cannot generate and discards private provider messages',()=>{assert.equal(authProbe.data.httpStatus,401);assert.equal(authProbe.data.errorCode,'invalid_api_key');assert.equal(authProbe.data.modelRequests,0);assert.ok(!JSON.stringify(authProbe.data).includes(key));assert.equal(requests,0)});
@@ -46,7 +46,7 @@ globalThis.fetch=adapterFetch;
 x=await control(p,'start',{freeTierOnlyConfirmed:false});check('zero paid budget requires explicit free-tier protection confirmation',()=>{assert.equal(x.status,400);assert.equal(requests,0)});
 delete globalThis.__testEnv.DASHSCOPE_API_KEY;
 x=await control(p,'start');check('browser header cannot supply or override the server secret',()=>{assert.equal(x.status,400);assert.equal(requests,0)});
-const status=await api('/api/model-status');check('configuration status exposes booleans and public metadata only',()=>{assert.equal(status.data.keyConfigured,false);assert.equal(status.data.ready,false);assert.ok(!JSON.stringify(status.data).includes(key))});
+const status=await api('/api/model-status');check('configuration status exposes booleans and public metadata only',()=>{assert.equal(status.data.model,'qwen4-max');assert.equal(status.data.keyConfigured,false);assert.equal(status.data.ready,false);assert.ok(!JSON.stringify(status.data).includes(key))});
 assert.equal(status.data.keyChecks.present,false);
 globalThis.__testEnv.DASHSCOPE_API_KEY='"'+key+'"';
 const quoted=await api('/api/model-status');assert.equal(quoted.data.keyConfigured,false);assert.equal(quoted.data.keyChecks.present,true);assert.equal(quoted.data.keyChecks.containsQuotes,true);assert.ok(!JSON.stringify(quoted.data).includes(key));
@@ -84,4 +84,4 @@ check('provider credential guard never includes key in error text',()=>assert.th
 const fixture=fixtureProject('baseline');fixture.run=makeRun(fixture,'single');fixture.run.simulation=false;const task=buildTask(fixture,fixture.run,reserve(fixture,crypto.randomUUID()).task,crypto.randomUUID());
 await assert.rejects(executeModel(task,new QwenModel(key,async()=>new Promise(()=>{})),20),/MODEL_TIMEOUT/);check('Qwen adapter ignoring abort cannot bypass executor timeout',()=>assert.ok(true));
 console.log(JSON.stringify({qwen_http_checks:passed,actual_model_calls:0,scope:'mocked provider HTTP, not live connectivity or semantic model quality'}));
-}finally{delete globalThis.__testEnv.DASHSCOPE_API_KEY;delete globalThis.__testEnv.QWEN_FREE_TIER_ONLY_CONFIRMED;globalThis.fetch=beforeFetch;for(const id of owned){const p=(await api(`/api/projects/${id}/run`)).data.project;if(p)await api(`/api/projects/${id}?version=${p.version}`,'DELETE')}}
+}finally{delete globalThis.__testEnv.DASHSCOPE_API_KEY;delete globalThis.__testEnv.QWEN4_MAX_FREE_TIER_ONLY_CONFIRMED;globalThis.fetch=beforeFetch;for(const id of owned){const p=(await api(`/api/projects/${id}/run`)).data.project;if(p)await api(`/api/projects/${id}?version=${p.version}`,'DELETE')}}

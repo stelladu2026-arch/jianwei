@@ -47,7 +47,7 @@ globalThis.fetch=async(url,init)=>{
  return Response.json({usage:{prompt_tokens:100,completion_tokens:80},choices:[{finish_reason:'stop',message:{content:JSON.stringify({review_format:'claim-anchors/1',status:'partial',data,gaps:[]})}}]});
 };
 try{
- globalThis.__testEnv.DASHSCOPE_API_KEY=key;globalThis.__testEnv.QWEN_FREE_TIER_ONLY_CONFIRMED='true';
+ globalThis.__testEnv.DASHSCOPE_API_KEY=key;globalThis.__testEnv.QWEN4_MAX_FREE_TIER_ONLY_CONFIRMED='true';
  let seed=newProject({title:'Synthetic conclusion audit fixture',audience:'Synthetic teams',decision:'Test route contracts only'});seed.confirmed=true;seed.status='collecting';seed.evidence=[1,2].map(i=>({id:'E'+i,title:'Synthetic source '+i,text:'Synthetic source '+i+' describes repeated setup questions and different constraints. Public interest does not establish actual payment.',source:'Synthetic fixture only',date:'2026-10-01',fetched:'2026-10-01',author:'fixture'+i,thread:'t'+i,url:'',kind:'imported',stance:'context',excluded:false,truncated:false}));seed.workflow=makeWorkflow(seed,false,'four');await initializeFour(seed,seed.workflow);seed=await create(seed);owned.push(seed.id);
  for(let i=0;i<6;i++){const r=await api(`/api/projects/${seed.id}/workflow`,'POST',{version:seed.version,callId:crypto.randomUUID(),action:'advance',mode:'four',freeTierOnlyConfirmed:true});assert.equal(r.status,200,JSON.stringify(r.data));seed=r.data.project;}
  template=seed;
@@ -98,4 +98,4 @@ try{
   const q=await fixture(),res=await globalThis.__apiTestFetch(`http://test.local/api/projects/${q.id}/conclusion-review`,{method:'POST',headers:{'sec-fetch-site':'cross-site'},body:JSON.stringify({version:q.version,callId:crypto.randomUUID(),action:'start',freeTierOnlyConfirmed:true})});assert.equal(res.status,403);
  });
  console.log(JSON.stringify({conclusion_audit_checks:passed,actual_model_calls:0,scope:'real routes and SQLite; synthetic HTTP, no live Qwen or semantic quality measurement'}));
-}finally{globalThis.fetch=priorFetch;delete globalThis.__testEnv.DASHSCOPE_API_KEY;delete globalThis.__testEnv.QWEN_FREE_TIER_ONLY_CONFIRMED;for(const id of owned){const p=await get(id);if(p)await api(`/api/projects/${id}?version=${p.version}`,'DELETE')}}
+}finally{globalThis.fetch=priorFetch;delete globalThis.__testEnv.DASHSCOPE_API_KEY;delete globalThis.__testEnv.QWEN4_MAX_FREE_TIER_ONLY_CONFIRMED;for(const id of owned){const p=await get(id);if(p)await api(`/api/projects/${id}?version=${p.version}`,'DELETE')}}

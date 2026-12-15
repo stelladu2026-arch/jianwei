@@ -69,7 +69,7 @@ await check('completed real delivery creates one idempotent draft; simulation or
 await check('real route persists both model receipts and budget reservations; duplicate advance cannot call again',async()=>{
   const oldFetch=globalThis.fetch;
   const p=newProject({title:'Synthetic tool cycle route',audience:'Teams',decision:'Offline checks'});p.confirmed=true;p.evidence=[evidence];await create(p);
-  globalThis.__testEnv.DASHSCOPE_API_KEY='sk-synthetic-tool-route';globalThis.__testEnv.QWEN_FREE_TIER_ONLY_CONFIRMED='true';
+  globalThis.__testEnv.DASHSCOPE_API_KEY='sk-synthetic-tool-route';globalThis.__testEnv.QWEN4_MAX_FREE_TIER_ONLY_CONFIRMED='true';
   const api=async(project,action,callId=crypto.randomUUID())=>{const response=await globalThis.__apiTestFetch('http://test.local/api/projects/'+project.id+'/workflow',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:project.version,callId,action,mode:'single',allowSupplement:true,freeTierOnlyConfirmed:true})});return {status:response.status,...await response.json()}};
   let calls=0;
   globalThis.fetch=async(url,init)=>{
@@ -84,7 +84,7 @@ await check('real route persists both model receipts and budget reservations; du
     assert.equal(state.status,200);assert.equal(state.project.workflow.status,'ready');assert.equal(calls,2);assert.equal(state.project.workflow.budget.modelAttempts,2);assert.equal(state.project.budget.modelCalls,2);
     const record=state.project.workflow.records[0];assert.equal(record.agentModelReceipts.length,2);assert.deepEqual(record.usage,{input_tokens:24,output_tokens:10});
     assert.equal((await api(before,'advance',callId)).status,200);assert.equal(calls,2);
-  }finally{globalThis.fetch=oldFetch;delete globalThis.__testEnv.DASHSCOPE_API_KEY;delete globalThis.__testEnv.QWEN_FREE_TIER_ONLY_CONFIRMED;const live=await get(p.id);await globalThis.__apiTestFetch('http://test.local/api/projects/'+p.id+'?version='+live.version,{method:'DELETE'});}
+  }finally{globalThis.fetch=oldFetch;delete globalThis.__testEnv.DASHSCOPE_API_KEY;delete globalThis.__testEnv.QWEN4_MAX_FREE_TIER_ONLY_CONFIRMED;const live=await get(p.id);await globalThis.__apiTestFetch('http://test.local/api/projects/'+p.id+'?version='+live.version,{method:'DELETE'});}
 });
 await check('automatic draft blocks project completion until explicit manual save confirms it',async()=>{
   const p=newProject({title:'Synthetic draft confirmation'});p.confirmed=true;p.evidence=[evidence];p.opportunities=[{id:'draft:R',title:'Draft',problem:'Problem',audience:'Teams',alternative:'Tools',conclusion:'Hypothesis',decision:'evidence',payment:'none',refs:['E1'],counter:'Unknown',unknowns:'Unknown',plan:'Verify original',stale:false,revision:1,status:'draft',sourceRunId:'R',sourceEvidenceVersion:1}];await create(p);

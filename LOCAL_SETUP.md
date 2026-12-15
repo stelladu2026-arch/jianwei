@@ -43,9 +43,9 @@ pnpm start
 - 不只放入普通前端 `.env` 就假设已生效：应用从 `cloudflare:workers` 的 env 读取。
 - 创建文件前扩充本地忽略规则，确保 `.dev.vars*`、Key 和日志不会提交；现有 `.gitignore` 没有通用忽略所有 `.dev.vars*`。
 
-变量只有：`DASHSCOPE_API_KEY`（服务端 secret）与 `QWEN_FREE_TIER_ONLY_CONFIRMED`（字符串 false/true）。仅在百炼 qwen3.7-plus 免费额度仍有效、“免费额度用完即停”已开启并生效后设置 true；应用不能读取保护开关或额度，true 只是确认。
+变量只有：`DASHSCOPE_API_KEY`（服务端 secret）与 `QWEN4_MAX_FREE_TIER_ONLY_CONFIRMED`（字符串 false/true）。仅在百炼 qwen4-max 免费额度仍有效、“免费额度用完即停”已开启并生效后设置 true；应用不能读取保护开关或额度，true 只是确认。
 
-固定公共配置在 `lib/research/provider-config.ts`：北京、qwen3.7-plus、自定义 Base URL `https://llm-feayjgruj6xxgtqa.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`。不要提供浏览器可修改的任意 URL 或把 Key 放入 NEXT_PUBLIC_*。
+固定公共配置在 `lib/research/provider-config.ts`：北京、qwen4-max、自定义 Base URL `https://llm-feayjgruj6xxgtqa.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`。不要提供浏览器可修改的任意 URL 或把 Key 放入 NEXT_PUBLIC_*。
 
 刷新网页模型配置状态只读且不生成；HEAD 传输诊断不验证鉴权。要验证完整四角色，新轮明确最多 4 请求、关闭补搜、复用已有冻结原文；失败即停，不要额外 hello、切换付费模型或自动重试。
 

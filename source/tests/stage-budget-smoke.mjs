@@ -8,7 +8,7 @@ import {auditRetryBlockReason,auditModelUsage} from '../lib/research/conclusion-
 import {QWEN_BASE_URL} from '../lib/research/provider-config.ts';
 import {makeRun,reserve,failTask} from '../lib/research/execution.ts';
 import {runRetryBlockReason,controlRun} from '../lib/research/execution-controls.ts';
-const priorFetch=globalThis.fetch,priorKey=globalThis.__testEnv.DASHSCOPE_API_KEY,priorGate=globalThis.__testEnv.QWEN_FREE_TIER_ONLY_CONFIRMED,owned=[];
+const priorFetch=globalThis.fetch,priorKey=globalThis.__testEnv.DASHSCOPE_API_KEY,priorGate=globalThis.__testEnv.QWEN4_MAX_FREE_TIER_ONLY_CONFIRMED,owned=[];
 let passed=0,calls=0,scenario='loop',seen={};
 const text='Synthetic original describes repeated configuration work and existing alternatives. This fixture does not prove demand or payment.';
 const evidence={id:'E1',title:'Synthetic original',text,source:'Synthetic engineering fixture',date:'2026-10-01',fetched:'2026-10-01',author:'fixture',thread:'fixture',url:'',kind:'imported',stance:'context',excluded:false,truncated:false};
@@ -48,7 +48,7 @@ globalThis.fetch=async(url,init)=>{
  throw Error('Synthetic source not provided');
 };
 try{
- globalThis.__testEnv.DASHSCOPE_API_KEY='fixture-stage-only-key';globalThis.__testEnv.QWEN_FREE_TIER_ONLY_CONFIRMED='true';
+ globalThis.__testEnv.DASHSCOPE_API_KEY='fixture-stage-only-key';globalThis.__testEnv.QWEN4_MAX_FREE_TIER_ONLY_CONFIRMED='true';
  await check('new round limits and independently reserved stages preserve older allowances',()=>{
   const p=newProject();p.confirmed=true;p.evidence=[evidence];assert.equal(makeWorkflow(p,false).budget.modelLimit,4);assert.equal(makeWorkflow(p,true).budget.modelLimit,8);assert.equal(makeWorkflow(p,false,'four').budget.modelLimit,8);
   const w=makeWorkflow(p,true);reserveStageModel(w.budget,'plan');assert.equal(workflowModelCeiling(w),2);reserveStageModel(w.budget,'plan');assert.throws(()=>reserveStageModel(w.budget,'plan'),/MODEL_STAGE_BUDGET/);assert.equal(w.budget.modelAttempts,2);w.stage='analyze';assert.equal(workflowModelCeiling(w),4);reserveStageModel(w.budget,'analyze');assert.equal(stageAttempts(w.budget,'plan'),2);assert.equal(stageAttempts(w.budget,'analyze'),1);
@@ -86,4 +86,4 @@ try{
   assert.equal(p.workflow.conclusionAudit.status,'completed');assert.equal(calls,before+2);assert.equal(p.workflow.conclusionAudit.calls.length,2);assert.equal(auditModelUsage(p.workflow.conclusionAudit).unknown,1);assert.equal(p.workflow.budget.modelAttempts,5);assert.equal(p.workflow.conclusionAudit.budget.modelAttempts,2);assert.equal((await api(p,'retry',{},'conclusion-review')).status,400);
  });
  console.log(`Stage request allocation: ${passed} checks passed; real model calls: 0; real source calls: 0.`);
-}finally{globalThis.fetch=priorFetch;globalThis.__testEnv.DASHSCOPE_API_KEY=priorKey;globalThis.__testEnv.QWEN_FREE_TIER_ONLY_CONFIRMED=priorGate;for(const id of owned){const p=await get(id);if(p)await globalThis.__apiTestFetch(`http://test.local/api/projects/${id}?version=${p.version}`,{method:'DELETE'})}}
+}finally{globalThis.fetch=priorFetch;globalThis.__testEnv.DASHSCOPE_API_KEY=priorKey;globalThis.__testEnv.QWEN4_MAX_FREE_TIER_ONLY_CONFIRMED=priorGate;for(const id of owned){const p=await get(id);if(p)await globalThis.__apiTestFetch(`http://test.local/api/projects/${id}?version=${p.version}`,{method:'DELETE'})}}

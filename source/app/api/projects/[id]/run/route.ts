@@ -35,7 +35,9 @@ export async function POST(req:Request,ctx:{params:Promise<{id:string}>}){try{
     controlRun(p,b.action);scanReflections(p);log(p,`研究执行：${{pause:'暂停',resume:'恢复',cancel:'取消',retry:'准备重试',recover:'恢复中断检查点'}[b.action]}`);
   }else{
     if(p.archived||['paused','cancelled','completed'].includes(p.status))throw new Error('请先恢复项目研究。');
-    const pending=currentRun(p),key=pending.adapter==='qwen'&&nextTask(pending)?.role?qwenCredentials(b.freeTierOnlyConfirmed):undefined;
+    const pending=currentRun(p);
+    if(pending.adapter==='qwen'&&pending.model!==QWEN_MODEL&&nextTask(pending)?.role)throw new Error('本轮模型已变更，请取消旧执行后新建执行。');
+    const key=pending.adapter==='qwen'&&nextTask(pending)?.role?qwenCredentials(b.freeTierOnlyConfirmed):undefined;
     const {run:r,task:t}=reserve(p,b.callId);let task;
     try{if(t.role)task=buildTask(p,r,t,b.callId);}catch(e){failTask(r,t,(e as Error).message,b.callId,0);scanReflections(p);record(p,b.callId);return response(await save(p,b.version));}
     if(key){p.budget.modelCalls++;r.budget.requests=(r.budget.requests||0)+1;}

@@ -14,7 +14,7 @@ export const env={
  JIANWEI_RUNTIME:'node',
  get DB(){return configuredDatabase()},
  get DASHSCOPE_API_KEY(){return process.env.DASHSCOPE_API_KEY},
- get QWEN_FREE_TIER_ONLY_CONFIRMED(){return process.env.QWEN_FREE_TIER_ONLY_CONFIRMED},
+ get QWEN4_MAX_FREE_TIER_ONLY_CONFIRMED(){return process.env.QWEN4_MAX_FREE_TIER_ONLY_CONFIRMED},
  get SEMANTIC_RETRIEVAL_ENABLED(){return process.env.SEMANTIC_RETRIEVAL_ENABLED},
  get EMBEDDING_FREE_TIER_ONLY_CONFIRMED(){return process.env.EMBEDDING_FREE_TIER_ONLY_CONFIRMED}
 };

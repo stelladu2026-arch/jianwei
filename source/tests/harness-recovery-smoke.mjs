@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import {fixtureProject} from '../lib/research/evaluation.ts';
 import {create,get,save} from '../lib/research/store.ts';
 import {stageRecovery} from '../lib/research/harness/recovery.ts';
-const originalDb=globalThis.__testEnv.DB,originalFetch=globalThis.fetch,originalKey=globalThis.__testEnv.DASHSCOPE_API_KEY,originalGate=globalThis.__testEnv.QWEN_FREE_TIER_ONLY_CONFIRMED;
+const originalDb=globalThis.__testEnv.DB,originalFetch=globalThis.fetch,originalKey=globalThis.__testEnv.DASHSCOPE_API_KEY,originalGate=globalThis.__testEnv.QWEN4_MAX_FREE_TIER_ONLY_CONFIRMED;
 const owned=[];let passed=0,calls=0,inject=false,uncertain=false,faultProjectId='';
 const check=async(name,fn)=>{await fn();passed++;console.log('PASS '+name)};
 async function api(p,action,callId=crypto.randomUUID(),options={}){const response=await globalThis.__apiTestFetch(`http://test.local/api/projects/${p.id}/workflow`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:p.version,action,callId,allowSupplement:false,freeTierOnlyConfirmed:true,...options})});return {status:response.status,...await response.json()}}
 async function project(){const p=fixtureProject('baseline');p.id=crypto.randomUUID();p.mode='manual';p.evidence=p.evidence.map(e=>({...e,kind:'imported'}));owned.push(p.id);return create(p)}
 function faultDb(){return {prepare(sql){const statement=originalDb.prepare(sql);return {bind(...args){statement.bind(...args);return this},first(){return statement.first()},all(){return statement.all()},async run(){if(inject&&sql.startsWith('INSERT INTO research_harness_checkpoints')){const known=await originalDb.prepare("SELECT COUNT(*) AS n FROM research_harness_operations WHERE state='done' AND operation_id='model:0' AND thread_id LIKE ?").bind(faultProjectId+':%').first();if(known.n){inject=false;throw Error('SYNTHETIC_CHECKPOINT_FAILURE')}}return statement.run()}}}}}
-globalThis.__testEnv.DASHSCOPE_API_KEY='sk-synthetic-harness-recovery-only';globalThis.__testEnv.QWEN_FREE_TIER_ONLY_CONFIRMED='true';
+globalThis.__testEnv.DASHSCOPE_API_KEY='sk-synthetic-harness-recovery-only';globalThis.__testEnv.QWEN4_MAX_FREE_TIER_ONLY_CONFIRMED='true';
 globalThis.fetch=async(url,init)=>{
  if(!String(url).endsWith('/chat/completions'))return originalFetch(url,init);
  calls++;if(uncertain)throw Error('SYNTHETIC_LOST_RESPONSE');
@@ -69,4 +69,4 @@ try{
   ['paused project',p=>p.status='paused'],
  ])await check('stage recovery refuses '+label,async()=>{const changed=structuredClone(recoverable);mutate(changed);assert.equal((await stageRecovery(originalDb,changed)).allowed,false)});
  console.log(`Harness routes: ${passed} checks passed; real model calls: 0.`);
-}finally{globalThis.__testEnv.DB=originalDb;globalThis.fetch=originalFetch;globalThis.__testEnv.DASHSCOPE_API_KEY=originalKey;globalThis.__testEnv.QWEN_FREE_TIER_ONLY_CONFIRMED=originalGate;for(const id of owned)await originalDb.prepare('DELETE FROM research_projects WHERE id=?').bind(id).run()}
+}finally{globalThis.__testEnv.DB=originalDb;globalThis.fetch=originalFetch;globalThis.__testEnv.DASHSCOPE_API_KEY=originalKey;globalThis.__testEnv.QWEN4_MAX_FREE_TIER_ONLY_CONFIRMED=originalGate;for(const id of owned)await originalDb.prepare('DELETE FROM research_projects WHERE id=?').bind(id).run()}

@@ -1,3 +1,4 @@
+import {QWEN_MODEL} from '@/lib/research/provider-config';
 import {env} from '@/lib/deployment/runtime-env';
 import {QwenEmbedding,retrieveSemanticEvidence} from '@/lib/research/semantic-retrieval';
 import {saveOpportunityDraft} from '@/lib/research/opportunity-drafts';
@@ -65,6 +66,7 @@ export async function POST(request:Request,context:{params:Promise<{id:string}>}
   const blocked=resuming?'':workflowAdvanceBlockReason(p,w);if(blocked)throw new Error(blocked);
   const sourceCap=workflowSourceCap(w);
   const stage=w.stage,isModel=modelStages.has(stage),isSource=sourceStages.has(stage);let task:ModelTask|undefined,key:string|undefined;
+  if((resuming||isModel)&&(w.model!==QWEN_MODEL||(w.analysisRun&&w.analysisRun.model!==QWEN_MODEL)))throw new Error('本轮模型已变更，请取消旧流程后新建研究。');
   if(resuming){task=restored!.task;key=qwenCredentials(b.freeTierOnlyConfirmed);}
   if(isModel&&!resuming){
     if(w.budget.modelAttempts>=w.budget.modelLimit)throw new Error('已达到本轮模型调用上限。');

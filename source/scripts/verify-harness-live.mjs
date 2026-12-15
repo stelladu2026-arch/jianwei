@@ -75,7 +75,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  }else try{
   const {QwenModel,requireQwenCredentials}=await import('../lib/research/qwen-model.ts');
   const {tursoDatabase}=await import('../lib/deployment/turso-database.ts');
-  const key=requireQwenCredentials(process.env.DASHSCOPE_API_KEY,process.env.QWEN_FREE_TIER_ONLY_CONFIRMED==='true',true);
+  const key=requireQwenCredentials(process.env.DASHSCOPE_API_KEY,process.env.QWEN4_MAX_FREE_TIER_ONLY_CONFIRMED==='true',true);
   const report=await verifyHarnessAcceptance({db:tursoDatabase(process.env.TURSO_DATABASE_URL,process.env.TURSO_AUTH_TOKEN),adapter:new QwenModel(key),runId,buildRef});
   console.log(JSON.stringify(report));if(!report.passed)process.exitCode=1;
  }catch(error){console.error(JSON.stringify({test:VERSION,passed:false,errorCode:safeCode(error)}));process.exitCode=1;}

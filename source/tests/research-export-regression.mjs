@@ -6,11 +6,11 @@ import {fourTask} from '../lib/research/collaboration.ts';
 import {makeWorkflow,failureDiagnostics} from '../lib/research/workflow.ts';
 import {matchesSourceQuery} from '../lib/research/expanded-sources.ts';
 import {collectHN,collectZhWiki} from '../lib/research/collection.ts';
-import {QWEN_BASE_URL} from '../lib/research/provider-config.ts';
+import {QWEN_BASE_URL,QWEN_MODEL} from '../lib/research/provider-config.ts';
 
 // Synthetic boundary-sized originals reproduce the exported project's failure;
 // no uploaded project, source body, identifier or model output is committed.
-const env=globalThis.__testEnv,oldFetch=globalThis.fetch,oldKey=env.DASHSCOPE_API_KEY,oldFree=env.QWEN_FREE_TIER_ONLY_CONFIRMED;
+const env=globalThis.__testEnv,oldFetch=globalThis.fetch,oldKey=env.DASHSCOPE_API_KEY,oldFree=env.QWEN4_MAX_FREE_TIER_ONLY_CONFIRMED;
 const owned=[];let passed=0,calls=0;
 const check=async(name,fn)=>{await fn();passed++;console.log('PASS '+name)};
 function fixture(){
@@ -19,9 +19,9 @@ function fixture(){
  p.evidence=Array.from({length:12},(_,i)=>({id:'FIX'+i,title:'Synthetic original '+i,text:'Synthetic original about customer feedback. '+ 'x'.repeat(757),source:'Synthetic',date:'2026-10-01',fetched:'2026-10-01T00:00:00.000Z',author:'fixture'+i,thread:'fixture:'+i,url:'https://example.invalid/'+i,kind:'imported',stance:'context',excluded:false,truncated:true}));
  const w=makeWorkflow(p,false,'four');p.workflow=w;w.stage='synthesis';w.usableIds=p.evidence.map(e=>e.id);w.budget.modelAttempts=3;w.budget.stageAttempts={needs:1,commercial:1,verifier:1};p.budget.modelCalls=3;
  w.frozen={brief:{title:p.title,audience:p.audience,scenario:'Synthetic context. '+ 'b'.repeat(800)},evidence:structuredClone(p.evidence),memories:[],fingerprint:'synthetic-input'};
- const r=makeRun(p,'four','normal',8);r.adapter='qwen';r.model='qwen3.7-plus';r.simulation=false;r.budget.attempts=3;r.budget.requests=3;w.analysisRun=r;
+ const r=makeRun(p,'four','normal',8);r.adapter='qwen';r.model=QWEN_MODEL;r.simulation=false;r.budget.attempts=3;r.budget.requests=3;w.analysisRun=r;
  for(const t of r.tasks.filter(t=>t.role&&t.role!=='coordinator')){
-  t.status='done';t.attempts=1;t.output={status:'partial',data:{notes:[0,1].map(i=>({claim:'Synthetic prior conclusion '+i+' '+ 'n'.repeat(115),refs:['FIX0','FIX1','FIX2'],kind:'hypothesis'})),checks:[0,1].map(i=>({target:'note:'+i,judgment:'partial',reason:'Synthetic support assessment '+ 'r'.repeat(80),anchors:[{evidence_id:'FIX0',quote:p.evidence[0].text.slice(0,50)}]}))},evidence_ids:['FIX0','FIX1','FIX2'],gaps:[],errors:[],revision:1,usage:{input_tokens:1,output_tokens:1},model:'qwen3.7-plus'};
+  t.status='done';t.attempts=1;t.output={status:'partial',data:{notes:[0,1].map(i=>({claim:'Synthetic prior conclusion '+i+' '+ 'n'.repeat(115),refs:['FIX0','FIX1','FIX2'],kind:'hypothesis'})),checks:[0,1].map(i=>({target:'note:'+i,judgment:'partial',reason:'Synthetic support assessment '+ 'r'.repeat(80),anchors:[{evidence_id:'FIX0',quote:p.evidence[0].text.slice(0,50)}]}))},evidence_ids:['FIX0','FIX1','FIX2'],gaps:[],errors:[],revision:1,usage:{input_tokens:1,output_tokens:1},model:QWEN_MODEL};
   // Valid stored first-role inputs are only needed by the final local checker.
   t.inputSnapshot={project_id:p.id,run_id:r.id,revision:1,call_id:crypto.randomUUID(),role:t.role,review:true,brief:w.frozen.brief,evidence_ids:w.usableIds,evidence:w.frozen.evidence};
   w.records.push({id:crypto.randomUUID(),stage:t.id,kind:'model',state:'done',started:p.created,elapsedMs:1,error:'',usage:{input_tokens:1,output_tokens:1}});
@@ -32,7 +32,17 @@ async function action(p,action,callId=crypto.randomUUID()){
  const response=await globalThis.__apiTestFetch('http://test.local/api/projects/'+p.id+'/workflow',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:p.version,callId,action,mode:'four',freeTierOnlyConfirmed:true})});return {status:response.status,data:await response.json()};
 }
 try{
- env.DASHSCOPE_API_KEY='sk-synthetic-export-regression';env.QWEN_FREE_TIER_ONLY_CONFIRMED='true';
+ env.DASHSCOPE_API_KEY='sk-synthetic-export-regression';env.QWEN4_MAX_FREE_TIER_ONLY_CONFIRMED='true';
+ await check('legacy checkpoints cannot spend a request with a different model',async()=>{
+  globalThis.fetch=async()=>{calls++;throw Error('Unexpected provider call')};
+  for(const legacy of ['qwen3.7-plus','qwen3.7-flash']){
+   const item=fixture();delete item.workflow.model;item.workflow.analysisRun.model=legacy;
+   const original=await create(item);owned.push(original.id);
+   const result=await action(original,'advance');
+   assert.equal(result.status,400);assert.match(result.data.error,/模型已变更/);
+   assert.equal(calls,0);assert.equal((await get(original.id)).version,original.version);
+  }
+ });
  await check('coordinator fits bounded summaries without changing any frozen source or earlier output',async()=>{
   const p=fixture(),before=JSON.stringify(p.workflow.frozen),outputs=JSON.stringify(p.workflow.analysisRun.tasks.filter(t=>t.output).map(t=>t.output));
   const task=fourTask(p,p.workflow,crypto.randomUUID());
@@ -80,6 +90,6 @@ try{
  });
  console.log(`Export regression: ${passed} checks passed; real model calls: 0.`);
 }finally{
- globalThis.fetch=oldFetch;if(oldKey===undefined)delete env.DASHSCOPE_API_KEY;else env.DASHSCOPE_API_KEY=oldKey;if(oldFree===undefined)delete env.QWEN_FREE_TIER_ONLY_CONFIRMED;else env.QWEN_FREE_TIER_ONLY_CONFIRMED=oldFree;
+ globalThis.fetch=oldFetch;if(oldKey===undefined)delete env.DASHSCOPE_API_KEY;else env.DASHSCOPE_API_KEY=oldKey;if(oldFree===undefined)delete env.QWEN4_MAX_FREE_TIER_ONLY_CONFIRMED;else env.QWEN4_MAX_FREE_TIER_ONLY_CONFIRMED=oldFree;
  for(const id of owned)await db().prepare('DELETE FROM research_projects WHERE id=?').bind(id).run();
 }
