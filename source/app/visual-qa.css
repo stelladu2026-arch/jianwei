@@ -1066,9 +1066,6 @@
   .source-note,
   .register-row,
   .role-context-counts>div,
-  [class*="-card"],
-  [class*="-panel"],
-  [class*="-tile"]
 ){
   color:var(--qa-ink)!important;
   background:var(--qa-card-panel)!important;
@@ -1110,8 +1107,6 @@
   .source-note,
   .register-row,
   .role-context-counts>div,
-  [class*="-card"],
-  [class*="-tile"]
 ){
   background:var(--qa-card-nested)!important;
   background-color:var(--qa-card-nested)!important;
@@ -1218,7 +1213,7 @@
   text-shadow:none!important;
 }
 .research-desk-shell .glass-surface-rim,
-.research-desk-shell :is(.panel,.opportunity-card,.governance-card,.memory-card,.role-card,.validation-plan,.execution-task,.workflow-stage,[class*="-card"],[class*="-panel"])::after{
+.research-desk-shell :is(.panel,.opportunity-card,.governance-card,.memory-card,.role-card,.validation-plan,.execution-task,.workflow-stage)::after{
   display:none!important;
   content:none!important;
 }
