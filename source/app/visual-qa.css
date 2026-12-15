@@ -613,3 +613,192 @@
   color:var(--qa-body);
   border-color:var(--qa-rule);
 }
+
+
+/* Global card-surface correction: the QA layer must not turn the entire workspace into white tiles.
+   Keep the page canvas light, but give every functional card a solid, visibly tinted surface.
+   This intentionally supersedes the legacy white studio-surface and glossy glass layers. */
+:root{
+  --qa-card-panel:#eef2f0;
+  --qa-card-panel-hover:#e8eeeb;
+  --qa-card-nested:#e6ede9;
+  --qa-card-nested-hover:#dfe8e3;
+  --qa-card-action:#e3ece7;
+  --qa-card-counter:#f1ece3;
+  --qa-card-validation:#e6edf0;
+  --qa-card-border:#cbd7d0;
+}
+.research-desk-shell :is(
+  .panel,
+  .opportunity-card,
+  .governance-card,
+  .memory-card,
+  .role-card,
+  .governance-role,
+  .validation-plan,
+  .execution-task,
+  .workflow-stage,
+  .evidence-card,
+  .project-card,
+  .research-step,
+  .source-choice,
+  .workflow-options,
+  .workflow-confirm,
+  .technical-details,
+  .status-block,
+  .file-upload,
+  .waiting-feedback,
+  .existing-analysis-recovery,
+  .copy-section,
+  .unknown-box,
+  .quote-anchor,
+  .report-preview,
+  .governance-json,
+  .research-activity,
+  .opportunity-next-step,
+  .stage-outcome,
+  .report-validation-card,
+  .report-snapshot-panel,
+  .report-actions-panel,
+  .report-history-panel
+){
+  color:var(--qa-ink);
+  background:var(--qa-card-panel)!important;
+  border-color:var(--qa-card-border);
+  box-shadow:0 1px 3px #2339420d;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+.research-desk-shell :is(
+  .opportunity-card,
+  .governance-card,
+  .memory-card,
+  .role-card,
+  .governance-role,
+  .validation-plan,
+  .execution-task,
+  .workflow-stage,
+  .evidence-card,
+  .project-card,
+  .research-step,
+  .source-choice,
+  .workflow-options,
+  .workflow-confirm,
+  .technical-details,
+  .status-block,
+  .file-upload,
+  .waiting-feedback,
+  .existing-analysis-recovery,
+  .copy-section,
+  .unknown-box,
+  .quote-anchor,
+  .report-validation-card
+){
+  background:var(--qa-card-nested)!important;
+}
+.research-desk-shell :is(
+  .conclusion-summary .conclusion-action-primary,
+  .opportunity-next-step
+){
+  background:var(--qa-card-action)!important;
+}
+.research-desk-shell :is(
+  .conclusion-summary .conclusion-counter-card,
+  .conclusion-summary .conclusion-risk,
+  .notice-warning,
+  .task-failed,
+  .step-failed,
+  .workflow-recovery
+){
+  background:var(--qa-card-counter)!important;
+  border-color:#dfcfb5;
+}
+.research-desk-shell :is(
+  .conclusion-summary .conclusion-validation-card,
+  .workflow-stage.current,
+  .step-current,
+  .step-running,
+  .step-submitting
+){
+  background:var(--qa-card-validation)!important;
+  border-color:#c7d6dc;
+}
+.research-desk-shell :is(.task-done,.role-done,.step-done){
+  background:#e5eee8!important;
+  border-color:#cbded1;
+}
+.research-desk-shell .panel{
+  background:var(--qa-card-panel)!important;
+}
+.research-desk-shell .report-validation-panel .report-validation-card{
+  background:var(--qa-card-nested)!important;
+}
+.research-desk-shell .evidence-card.glass-surface,
+.research-desk-shell .evidence-card.glass-surface:hover{
+  color:var(--qa-ink);
+  background:var(--qa-card-nested)!important;
+  border-color:var(--qa-card-border);
+  box-shadow:0 1px 3px #2339420d;
+}
+.research-desk-shell .evidence-card.glass-surface:hover{
+  background:var(--qa-card-nested-hover)!important;
+  border-color:#9eb3a7;
+}
+.research-desk-shell .conclusion-summary .conclusion-action-primary{
+  background:var(--qa-card-action)!important;
+}
+.research-desk-shell .conclusion-summary .conclusion-support-card{
+  background:var(--qa-card-nested)!important;
+}
+.research-desk-shell .conclusion-summary .conclusion-counter-card{
+  background:var(--qa-card-counter)!important;
+}
+.research-desk-shell .conclusion-summary .conclusion-validation-card{
+  background:var(--qa-card-validation)!important;
+}
+.research-desk-shell .report-snapshot-panel,
+.research-desk-shell .report-actions-panel,
+.research-desk-shell .report-history-panel,
+.research-desk-shell .report-validation-panel{
+  background:var(--qa-card-panel)!important;
+}
+.research-desk-shell .report-validation-panel .report-validation-card{
+  background:var(--qa-card-nested)!important;
+}
+.research-desk-shell :is(
+  .panel,
+  .opportunity-card,
+  .governance-card,
+  .memory-card,
+  .role-card,
+  .governance-role,
+  .validation-plan,
+  .execution-task,
+  .workflow-stage,
+  .evidence-card,
+  .project-card,
+  .research-step,
+  .source-choice,
+  .workflow-options,
+  .workflow-confirm,
+  .technical-details,
+  .status-block,
+  .file-upload,
+  .waiting-feedback,
+  .existing-analysis-recovery,
+  .copy-section,
+  .unknown-box,
+  .quote-anchor,
+  .report-preview,
+  .governance-json,
+  .research-activity,
+  .opportunity-next-step,
+  .stage-outcome,
+  .report-validation-card,
+  .report-snapshot-panel,
+  .report-actions-panel,
+  .report-history-panel
+)::after{
+  display:none;
+}
+.research-desk-shell .glass-surface-rim{display:none}
