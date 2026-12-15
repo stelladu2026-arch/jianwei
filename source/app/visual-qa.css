@@ -1008,3 +1008,217 @@
   border-color:var(--qa-card-border)!important;
 }
 .research-desk-shell .glass-surface-rim{display:none!important}
+
+
+/* 2026-12-15 follow-up: cover the showcase/homepage glass cards as well.
+   The earlier workspace-only patch explicitly excluded .evidence-node, while the
+   showcase builds its three primary cards with that class. Remove the shared glass
+   material from all functional card surfaces and use opaque, readable surfaces. */
+:root{
+  --qa-card-panel:#dce5de;
+  --qa-card-panel-hover:#d2ded5;
+  --qa-card-nested:#cbd8ce;
+  --qa-card-nested-hover:#c1d1c5;
+  --qa-card-action:#c7d8cd;
+  --qa-card-counter:#eadbc3;
+  --qa-card-validation:#cadbe2;
+  --qa-card-border:#aabcb0;
+}
+.research-desk-shell :is(
+  .glass-surface,
+  .panel,
+  .opportunity-card,
+  .governance-card,
+  .memory-card,
+  .role-card,
+  .role-context-panel,
+  .governance-role,
+  .validation-plan,
+  .execution-task,
+  .workflow-stage,
+  .evidence-card,
+  .project-card,
+  .research-step,
+  .source-choice,
+  .workflow-options,
+  .workflow-confirm,
+  .technical-details,
+  .status-block,
+  .file-upload,
+  .waiting-feedback,
+  .existing-analysis-recovery,
+  .copy-section,
+  .unknown-box,
+  .quote-anchor,
+  .report-preview,
+  .governance-json,
+  .research-activity,
+  .opportunity-next-step,
+  .stage-outcome,
+  .report-validation-card,
+  .report-snapshot-panel,
+  .report-actions-panel,
+  .report-history-panel,
+  .empty-box,
+  .metric-strip,
+  .budget-row,
+  .gap-row,
+  .source-note,
+  .register-row,
+  .role-context-counts>div,
+  [class*="-card"],
+  [class*="-panel"],
+  [class*="-tile"]
+){
+  color:var(--qa-ink)!important;
+  background:var(--qa-card-panel)!important;
+  background-color:var(--qa-card-panel)!important;
+  background-image:none!important;
+  border-color:var(--qa-card-border)!important;
+  box-shadow:0 1px 3px #23394216!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  text-shadow:none!important;
+}
+.research-desk-shell :is(
+  .opportunity-card,
+  .governance-card,
+  .memory-card,
+  .role-card,
+  .role-context-panel,
+  .governance-role,
+  .validation-plan,
+  .execution-task,
+  .workflow-stage,
+  .evidence-card,
+  .project-card,
+  .research-step,
+  .source-choice,
+  .workflow-options,
+  .workflow-confirm,
+  .technical-details,
+  .status-block,
+  .file-upload,
+  .waiting-feedback,
+  .existing-analysis-recovery,
+  .copy-section,
+  .unknown-box,
+  .quote-anchor,
+  .report-validation-card,
+  .budget-row,
+  .gap-row,
+  .source-note,
+  .register-row,
+  .role-context-counts>div,
+  [class*="-card"],
+  [class*="-tile"]
+){
+  background:var(--qa-card-nested)!important;
+  background-color:var(--qa-card-nested)!important;
+  background-image:none!important;
+}
+.research-desk-shell :is(.conclusion-summary,.report-snapshot-panel,.report-actions-panel,.report-history-panel,.report-validation-panel,.panel.focus-panel){
+  background:var(--qa-card-panel)!important;
+  background-color:var(--qa-card-panel)!important;
+  background-image:none!important;
+  color:var(--qa-ink)!important;
+}
+.research-desk-shell .conclusion-summary :is(
+  h1,h2,h3,h4,p,span,small,strong,label,dt,dd,li,blockquote,summary
+){
+  color:var(--qa-ink)!important;
+  text-shadow:none!important;
+}
+.research-desk-shell .conclusion-summary .conclusion-action-primary{
+  background:var(--qa-card-action)!important;
+  background-color:var(--qa-card-action)!important;
+  background-image:none!important;
+}
+.research-desk-shell .conclusion-summary :is(.conclusion-counter-card,.conclusion-risk,.task-failed,.notice-warning,.step-failed){
+  background:var(--qa-card-counter)!important;
+  background-color:var(--qa-card-counter)!important;
+  background-image:none!important;
+}
+.research-desk-shell .conclusion-summary .conclusion-validation-card{
+  background:var(--qa-card-validation)!important;
+  background-color:var(--qa-card-validation)!important;
+  background-image:none!important;
+}
+.research-desk-shell :is(.task-done,.role-done,.step-done){
+  background:#d0e0d4!important;
+  background-image:none!important;
+}
+.research-desk-shell :is(.task-failed,.notice-warning,.step-failed,.workflow-recovery){
+  background:var(--qa-card-counter)!important;
+  background-image:none!important;
+}
+.research-desk-shell :is(.workflow-stage.current,.step-current,.step-running,.step-submitting){
+  background:var(--qa-card-validation)!important;
+  background-image:none!important;
+}
+/* Homepage / showcase: same readable palette, not a separate white/glass theme. */
+.research-desk-shell.is-showcase .research-showcase .evidence-node,
+.research-desk-shell.is-showcase .research-showcase .evidence-node.glass-surface,
+.research-desk-shell.is-showcase .research-showcase .evidence-node:hover,
+.research-desk-shell.is-showcase .research-showcase .evidence-node[aria-selected="true"]{
+  color:var(--qa-ink)!important;
+  background:var(--qa-card-nested)!important;
+  background-color:var(--qa-card-nested)!important;
+  background-image:none!important;
+  border:1px solid var(--qa-card-border)!important;
+  box-shadow:0 2px 5px #23394218!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  text-shadow:none!important;
+}
+.research-desk-shell.is-showcase .research-showcase .evidence-node:hover,
+.research-desk-shell.is-showcase .research-showcase .evidence-node[aria-selected="true"]{
+  background:var(--qa-card-nested-hover)!important;
+  background-color:var(--qa-card-nested-hover)!important;
+  border-color:#8fa99a!important;
+}
+.research-desk-shell.is-showcase .research-showcase .evidence-node :is(
+  .node-index,.node-title,.node-excerpt,.node-reference
+){
+  color:var(--qa-ink)!important;
+  text-shadow:none!important;
+}
+.research-desk-shell.is-showcase .research-showcase .observatory-reading,
+.research-desk-shell.is-showcase .research-showcase .glass-surface.observatory-reading{
+  color:var(--qa-ink)!important;
+  background:var(--qa-card-panel)!important;
+  background-color:var(--qa-card-panel)!important;
+  background-image:none!important;
+  border:1px solid var(--qa-card-border)!important;
+  border-left:3px solid #789486!important;
+  box-shadow:0 1px 3px #23394216!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.research-desk-shell.is-showcase .research-showcase .observatory-reading :is(
+  h1,h2,h3,h4,p,span,small,strong,label,blockquote
+){
+  color:var(--qa-ink)!important;
+  text-shadow:none!important;
+}
+.research-desk-shell.is-showcase .research-showcase :is(.decision-index,.decision-item,.research-path-list li,.showcase-boundary){
+  color:var(--qa-ink)!important;
+  background:var(--qa-card-panel)!important;
+  background-color:var(--qa-card-panel)!important;
+  background-image:none!important;
+  border-color:var(--qa-card-border)!important;
+  box-shadow:none!important;
+}
+.research-desk-shell.is-showcase .research-showcase :is(.decision-item,.research-path-list li){
+  background:var(--qa-card-nested)!important;
+  background-color:var(--qa-card-nested)!important;
+}
+.research-desk-shell.is-showcase .research-showcase :is(.decision-item,.research-path-list li,.showcase-boundary) :is(h2,h3,h4,p,span,small,strong,summary){
+  color:var(--qa-ink)!important;
+  text-shadow:none!important;
+}
+.research-desk-shell .glass-surface-rim,
+.research-desk-shell :is(.panel,.opportunity-card,.governance-card,.memory-card,.role-card,.validation-plan,.execution-task,.workflow-stage,[class*="-card"],[class*="-panel"])::after{
+  display:none!important;
+  content:none!important;
+}
