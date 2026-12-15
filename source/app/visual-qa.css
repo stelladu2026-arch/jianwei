@@ -16,6 +16,19 @@
 }
 
 /* Opportunity judgement: no light text on white cards. */
+.research-desk-shell .conclusion-summary.research-typesetting{
+  color:var(--qa-ink);
+  background:#f7f9f7;
+  border:1px solid var(--qa-rule);
+  border-radius:10px;
+  box-shadow:none;
+}
+.research-desk-shell .conclusion-summary :is(.conclusion-decision,.conclusion-statement,.conclusion-question p,.conclusion-evidence,.conclusion-coverage){
+  color:var(--qa-ink);
+}
+.research-desk-shell .conclusion-summary :is(.conclusion-question>span,.conclusion-coverage .meta,.conclusion-evidence .meta){
+  color:var(--qa-muted);
+}
 .research-desk-shell .conclusion-summary .conclusion-action-primary,
 .research-desk-shell .conclusion-summary .conclusion-support-card{
   color:var(--qa-ink);
@@ -312,6 +325,11 @@
 /* Report and validation: a predictable icon, text, status and action hierarchy. */
 .research-desk-shell .report-validation-panel{
   color:var(--qa-ink);
+  background:var(--qa-paper);
+  border:1px solid var(--qa-rule);
+  box-shadow:none;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
 }
 .research-desk-shell .report-validation-panel>.panel-heading{
   display:flex;
@@ -512,7 +530,7 @@
   background:#eef2f1;
   border-color:#dbe3df;
 }
-.research-desk-shell :is(.opportunity-card,.governance-card,.memory-card,.role-card,.execution-task,.workflow-stage){
+.research-desk-shell .opportunity-card{
   color:var(--qa-ink);
   border-color:var(--qa-rule);
 }
