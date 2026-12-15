@@ -1,7 +1,7 @@
 import {isStorageFailure,storageFailureMessage} from '@/lib/research/storage-errors';
 import {NextResponse} from 'next/server';
 import {z} from 'zod';
-import {get,save,db} from '@/lib/research/store';
+import {get,getWorkspace,getProjectHistory,save,db} from '@/lib/research/store';
 import {demoOpportunities,invalidate,log,markCompletedConclusions,report,scopeChangeReason} from '@/lib/research/domain';
 import {applyGovernanceAction} from '@/lib/research/governance-actions';
 import {scanReflections} from '@/lib/research/governance';
@@ -12,7 +12,12 @@ import {saveConfirmedOpportunity,removeOpportunity} from '@/lib/research/opportu
 const text=z.string().max(8000);
 const bodySchema=z.object({version:z.number().int().positive(),callId:z.string().uuid(),action:z.enum(['brief','confirm','step','pause','resume','cancel','archive','evidence','removeEvidence','import','opportunity','removeOpportunity','report','finish','memory','confirmMemory','removeMemory','reflection','scanReflections','resolveReflection','removeReflection']),data:z.any().optional()});
 const imported=z.object({title:z.string().trim().min(1).max(200),text:z.string().trim().min(1).max(8000),source:z.string().trim().min(1).max(200),date:z.string().max(30),author:z.string().max(100).default(''),thread:z.string().max(200).default(''),url:z.string().max(1000).default(''),stance:z.enum(['support','counter','context']).default('context'),authorization:z.literal('user-attested')});
-export async function GET(_request:Request,ctx:{params:Promise<{id:string}>}){try{const p=await get((await ctx.params).id);return p?NextResponse.json({project:p},{headers:{'Cache-Control':'private, no-store'}}):NextResponse.json({error:'项目不存在'},{status:404})}catch(e){return NextResponse.json({error:isStorageFailure(e)?storageFailureMessage(e,false):'读取项目详情失败，请重试。'},{status:503})}}
+export async function GET(request:Request,ctx:{params:Promise<{id:string}>}){try{
+ const {id}=await ctx.params,view=new URL(request.url).searchParams.get('view');
+ if(view==='run-history'||view==='workflow-history'){const history=await getProjectHistory(id,view==='run-history'?'run':'workflow');return history===null?NextResponse.json({error:'项目不存在'},{status:404}):NextResponse.json({history},{headers:{'Cache-Control':'private, no-store'}});}
+ const p=view==='workspace'?await getWorkspace(id):await get(id);
+ return p?NextResponse.json({project:p},{headers:{'Cache-Control':'private, no-store'}}):NextResponse.json({error:'项目不存在'},{status:404});
+}catch(e){return NextResponse.json({error:isStorageFailure(e)?storageFailureMessage(e,false):'读取项目详情失败，请重试。'},{status:503})}}
 export async function PATCH(req:Request,ctx:{params:Promise<{id:string}>}){try{
 if(req.headers.get('sec-fetch-site')==='cross-site')return NextResponse.json({error:'请求来源不正确'},{status:403});
 const {id}=await ctx.params;const b=bodySchema.parse(await req.json());const p=await get(id);if(!p)return NextResponse.json({error:'项目不存在'},{status:404});if(p.actions.includes(b.callId))return NextResponse.json({project:p});if(p.version!==b.version)throw new Error('VERSION_CONFLICT');const d=b.data;let opportunityId:string|undefined;

@@ -5,7 +5,7 @@ import {saveOpportunityDraft} from '@/lib/research/opportunity-drafts';
 import {initializeFour,fourTask,locateChecks,checkFour,saveHumanReview,reviewInput} from '@/lib/research/collaboration';
 import {NextResponse} from 'next/server';
 import {z} from 'zod';
-import {db,get,save} from '@/lib/research/store';
+import {db,get,getWorkflowCheckpoint,save} from '@/lib/research/store';
 import {loadStageInput,saveStageInput,stageRecovery,type StageInput} from '@/lib/research/harness/recovery';
 import {runResearchHarness,HARNESS_RUNTIME} from '@/lib/research/harness/runner';
 import {reserveStageModel} from '@/lib/research/stage-budget';
@@ -222,4 +222,8 @@ export async function POST(request:Request,context:{params:Promise<{id:string}>}
   log(current,`一键研究：${workflowStages[stage]}完成${cw.status==='completed'?'；草稿已保存，等待人工判断':''}`);
   return response(await save(current,current.version));
 }catch(e){const msg=e instanceof Error?e.message:'';return NextResponse.json({error:msg==='VERSION_CONFLICT'?'项目已变更，请刷新检查点。':e instanceof z.ZodError?'一键研究参数不正确。':msg||'执行失败。'},{status:msg==='VERSION_CONFLICT'?409:400})}}
-export async function GET(_request:Request,context:{params:Promise<{id:string}>}){try{const p=await get((await context.params).id);return p?response(p):NextResponse.json({error:'项目不存在'},{status:404})}catch{return NextResponse.json({error:'读取研究检查点失败。'},{status:503})}}
+export async function GET(request:Request,context:{params:Promise<{id:string}>}){try{
+ const {id}=await context.params;
+ if(new URL(request.url).searchParams.get('view')==='checkpoint'){const checkpoint=await getWorkflowCheckpoint(id);return checkpoint?NextResponse.json(checkpoint,{headers:{'Cache-Control':'private, no-store'}}):NextResponse.json({error:'项目不存在'},{status:404});}
+ const p=await get(id);return p?response(p):NextResponse.json({error:'项目不存在'},{status:404});
+}catch{return NextResponse.json({error:'读取研究检查点失败。'},{status:503})}}
