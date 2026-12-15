@@ -40,7 +40,7 @@ export function ResearchWorkflowPanel({project:p,onUpdate,onBrief,onReview,onEvi
   const [history,setHistory]=useState<NonNullable<Project['workflowHistory']>|null>(p.workflowHistory??null),[historyLoading,setHistoryLoading]=useState(false),[historyError,setHistoryError]=useState('');
   const historyLock=useRef(false);
   const active=useRef(true),auto=useRef(false);
-  useEffect(()=>{setWorkflowSnapshot(p.workflow)},[p.workflow?.id,p.workflow?.updated,p.workflow?.status,p.workflow?.stage]);
+  useEffect(()=>{setWorkflowSnapshot(p.workflow)},[p.workflow?.id,p.workflow?.status,p.workflow?.stage]);
   const w=workflowSnapshot??p.workflow,viewProject={...p,workflow:w},stages=stagesFor(w),canStart=!w||['completed','partial','cancelled','stale'].includes(w.status);
   useEffect(()=>{active.current=true;return()=>{active.current=false;auto.current=false}},[]);
   async function configuration(){setProviderLoading(true);setProviderError('');setProvider(null);try{const value=await readModelConfiguration();if(active.current){setProvider(value);setProviderError('')}}catch(e){if(active.current)setProviderError((e as Error).message)}finally{if(active.current)setProviderLoading(false)}}
